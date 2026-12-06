@@ -32,7 +32,9 @@ body.ui{cursor:default}
 .quote{flex:1;display:flex;align-items:center;overflow:hidden;font-family:"EB Garamond",Georgia,serif}
 .quote p{margin:0;line-height:1.18;white-space:pre-line;color:var(--soft);transition:opacity .9s;text-wrap:pretty}
 .quote b{font-weight:600;color:var(--ink)}
-.foot{font:italic 400 clamp(13px,2.6vmin,24px)/1.3 "EB Garamond",Georgia,serif;color:var(--soft);text-align:right;padding-top:1.4vmin;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{font:500 clamp(19px,5.6vmin,38px)/1.25 "EB Garamond",Georgia,serif;color:#cfc8bd;text-align:right;padding-top:2vmin;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.foot i{font-style:italic;font-weight:600;color:var(--ink)}
+.foot .sep{color:#8a847b;margin:0 .5em}
 .fading p{opacity:0}
 .hint{position:fixed;left:0;right:0;bottom:max(env(safe-area-inset-bottom),14px);text-align:center;font-size:13px;color:#5d5952;pointer-events:none;transition:opacity .6s}
 .panel{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;width:min(94vw,720px);padding:10px;border-radius:28px;background:#141312;border:1px solid #2a2826}
@@ -102,6 +104,12 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
     b.textContent = text.slice(i, i + phrase.length);
     p.append(text.slice(0, i), b, text.slice(i + phrase.length));
   }
+  function setFoot(title, author) {
+    const f = $("foot"), t = document.createElement("i"), s = document.createElement("span");
+    t.textContent = title; s.className = "sep"; s.textContent = "\u00b7";
+    f.textContent = "";
+    f.append(t, s, author);
+  }
   function fit() {
     const box = $("quote"), p = $("text");
     if (!box.clientHeight) return;
@@ -116,7 +124,7 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   function render(d) {
     const k = key(d), q = pick(k);
     shown = d;
-    if (q) { setText($("text"), q[2], q[1]); $("foot").textContent = q[3] + ", " + q[4]; }
+    if (q) { setFoot(q[3], q[4]); setText($("text"), q[2], q[1]); }
     else { const w = words(d.getHours(), d.getMinutes()); setText($("text"), `It was ${w}.`, w); $("foot").textContent = "No book has claimed this minute yet"; }
     fit();
     // Shift the page a few pixels each minute so nothing sits in one spot all night.
