@@ -88,9 +88,13 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
+  // Authors to show only when nobody else has a quote for that minute.
+  const AVOID = ["Jeffrey Archer"];
   function pick(k) {
-    const list = byMin.get(k);
-    if (!list) return null;
+    const all = byMin.get(k);
+    if (!all) return null;
+    const pref = all.filter(q => !AVOID.includes(q[4]));
+    const list = pref.length ? pref : all;
     const opts = list.length > 1 ? list.filter(q => q !== last.get(k)) : list;
     const q = opts[Math.floor(Math.random() * opts.length)];
     last.set(k, q);
