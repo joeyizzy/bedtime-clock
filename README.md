@@ -10,3 +10,10 @@ phone on its side; tap for brightness and other settings.
 Quotes come from the [literature-clock](https://github.com/JohannesNE/literature-clock)
 project by Johannes Enevoldsen, built on quotes collected by Guardian readers,
 licensed CC BY-NC-SA 2.5 (kid-safe subset).
+
+## Other versions
+
+- [`raspberry-pi/`](raspberry-pi/): Raspberry Pi with a Waveshare e-paper screen (7.5" or 4.2").
+- [`elecrow/`](elecrow/): firmware for the Elecrow CrowPanel ESP32 5.79" e-paper display.
+
+Each folder has its own README with setup steps.

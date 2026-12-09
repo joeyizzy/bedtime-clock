@@ -1,0 +1,64 @@
+# Copy to config.toml and edit. install.sh does the copy for you.
+
+# Skip the ~160 quotes the dataset flags as not suitable for children.
+kid_safe = true
+
+# Authors shown only when no one else has a quote for that minute.
+avoid_authors = ["Jeffrey Archer"]
+
+# Where the quotes live (relative to this folder).
+quotes_file = "data/litclock_annotated.csv"
+
+# For the few minutes with no quote, the clock writes the time in words.
+# Text shown in the footer in that case.
+fallback_attribution = "Author Clock"
+
+# Stop updating overnight (e-ink keeps the last page; a screen goes black).
+# Comment out to run all night.
+# quiet_hours = ["23:30", "06:30"]
+
+[display]
+# "epd"    = Waveshare e-paper HAT (recommended)
+# "screen" = any HDMI or DSI screen, full screen
+# "png"    = write clock.png, for testing on a laptop
+type = "epd"
+
+# Waveshare driver module. 7.5" V2 (800x480) is the closest match to the
+# real thing. Others: "epd7in5_HD" (880x528), "epd5in83_V2", "epd4in2_V2".
+epd_model = "epd7in5_V2"
+rotate = 0                 # 0, 90, 180 or 270
+
+# E-ink: quick partial refresh each minute, full flashing refresh every N
+# minutes to clear ghosting. Set partial_refresh = false if your panel
+# doesn't support it (you'll get a full flash every minute).
+partial_refresh = true
+full_refresh_minutes = 15
+
+# Start drawing this many seconds before the minute so the page is done on time.
+lead_seconds = 3
+
+# Blank the e-ink when the service stops.
+clear_on_exit = false
+
+# Only used for type = "png", or "screen" with fullscreen = false.
+width = 800
+height = 480
+fullscreen = true
+
+[layout]
+dark_mode = false          # white text on black; nice on an LCD at night
+show_digital_time = false  # small HH:MM in the top corner
+line_spacing = 1.18
+min_font_size = 14
+# max_font_size = 52
+# margin = 30
+# font_regular = "/path/to/Font-Regular.ttf"
+# font_bold    = "/path/to/Font-Bold.ttf"
+# font_italic  = "/path/to/Font-Italic.ttf"
+
+# A line across the top of the page on these days. date is DD-MM.
+# Add one block per person, for example:
+# [[birthdays]]
+# name = "Alex"
+# date = "24-03"
+# year = 2014
