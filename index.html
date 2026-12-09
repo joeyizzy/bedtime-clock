@@ -76,7 +76,8 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   <div class="note" id="note"></div>
 </div>
 <script>
-{
+(function () {
+"use strict";
   const $ = id => document.getElementById(id);
   // Show any problem on screen instead of hanging silently (helps on old iPads).
   const say = t => { const l = $("loading"); if (l) l.textContent = t; };
@@ -237,7 +238,7 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
     if (document.fonts && document.fonts.ready) { document.fonts.ready.then(start); setTimeout(() => { if (!shown) start(); }, 3000); }
     else start();
   }).catch(err => { say("The quotes didn't load (" + err + "). Tap to try again."); document.addEventListener("click", () => location.reload(), { once: true }); });
-}
+})();
 </script>
 </body>
 </html>
