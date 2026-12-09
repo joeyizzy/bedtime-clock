@@ -75,6 +75,25 @@ For an HDMI screen, edit `config.toml` before running the installer and set
 The Pi sets its clock from the internet, so it needs Wi-Fi at boot. Without
 Wi-Fi it will show the wrong time.
 
+## If the screen stays blank
+
+Run the clock by hand to see what it's doing:
+```
+sudo systemctl stop author-clock
+cd ~/bedtime-clock/raspberry-pi     # or wherever you installed it
+.venv/bin/python -m authorclock -v
+```
+Press Control + C to stop it, then `sudo systemctl start author-clock`.
+
+If it sits at **"e-Paper busy"**, the Pi can't talk to the screen. Shut down
+(`sudo poweroff`), unplug, and check:
+1. **The ribbon cable is the right way up.** This is the usual cause: a cable
+   in upside down looks fine but the screen never answers. Check both joins
+   (panel strip into the small adapter board, white ribbon into the HAT),
+   each pushed fully in with its latch closed.
+2. The HAT sits fully down on all 40 pins.
+3. On the HAT's switches: Interface Config 0; try Display Config in both positions.
+
 ## Everyday use
 
 ```
