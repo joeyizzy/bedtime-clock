@@ -1,0 +1,6 @@
+.venv/
+waveshare_epd/
+.waveshare-src/
+config.toml
+__pycache__/
+*.png

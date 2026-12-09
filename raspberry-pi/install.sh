@@ -6,7 +6,8 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 USER_NAME="$(id -un)"
 QUOTES_URL="https://raw.githubusercontent.com/JohannesNE/literature-clock/master/litclock_annotated.csv"
-EPD_PIP="git+https://github.com/waveshareteam/e-Paper.git#subdirectory=RaspberryPi_JetsonNano/python"
+EPD_REPO="https://github.com/waveshareteam/e-Paper.git"
+EPD_PATH="RaspberryPi_JetsonNano/python/lib/waveshare_epd"
 
 echo "==> System packages"
 sudo apt-get update
@@ -21,8 +22,19 @@ sudo usermod -aG spi,gpio,video,render "$USER_NAME" || true
 
 echo "==> Python environment"
 python3 -m venv --system-site-packages "$DIR/.venv"
-"$DIR/.venv/bin/pip" install --upgrade pip
-"$DIR/.venv/bin/pip" install "$EPD_PIP"
+
+echo "==> Waveshare e-paper driver"
+# Fetch only the driver folder: the whole Waveshare repository is too big
+# for a Pi Zero to download in one go.
+if [ ! -f "$DIR/waveshare_epd/epdconfig.py" ]; then
+  SRC="$DIR/.waveshare-src"
+  rm -rf "$SRC"
+  git clone --depth 1 --filter=blob:none --sparse "$EPD_REPO" "$SRC"
+  git -C "$SRC" sparse-checkout set "$EPD_PATH"
+  rm -rf "$DIR/waveshare_epd"
+  cp -r "$SRC/$EPD_PATH" "$DIR/waveshare_epd"
+  rm -rf "$SRC"
+fi
 
 echo "==> Quotes"
 mkdir -p "$DIR/data"
