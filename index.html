@@ -27,12 +27,12 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;cursor:none}
 body.ui{cursor:default}
-.stage{position:fixed;inset:0;padding:max(env(safe-area-inset-top),5vh) max(env(safe-area-inset-right),6vw) max(env(safe-area-inset-bottom),5vh) max(env(safe-area-inset-left),6vw);display:flex;flex-direction:column;opacity:var(--lvl);transition:opacity .6s}
+.stage{position:fixed;top:0;right:0;bottom:0;left:0;padding:max(env(safe-area-inset-top),5vh) max(env(safe-area-inset-right),6vw) max(env(safe-area-inset-bottom),5vh) max(env(safe-area-inset-left),6vw);display:flex;flex-direction:column;opacity:var(--lvl);transition:opacity .6s}
 .drift{flex:1;display:flex;flex-direction:column;transition:transform 2s}
 .quote{flex:1;display:flex;align-items:center;overflow:hidden;font-family:"EB Garamond",Georgia,serif}
 .quote p{margin:0;line-height:1.18;white-space:pre-line;color:var(--soft);transition:opacity .9s;text-wrap:pretty}
 .quote b{font-weight:600;color:var(--ink)}
-.foot{font:500 clamp(19px,5.6vmin,38px)/1.25 "EB Garamond",Georgia,serif;color:#cfc8bd;text-align:right;padding-top:2vmin;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.foot{font:500 5.6vmin/1.25 "EB Garamond",Georgia,serif;font-size:clamp(19px,5.6vmin,38px);color:#cfc8bd;text-align:right;padding-top:2vmin;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .foot i{font-style:italic;font-weight:600;color:var(--ink)}
 .foot .sep{color:#8a847b;margin:0 .5em}
 .fading p{opacity:0}
@@ -44,9 +44,10 @@ button{font:500 15px/1 Inter,system-ui,sans-serif;color:#d6cfc4;background:#1f1d
 button[aria-pressed=true]{background:#d6cfc4;color:#111;border-color:#d6cfc4}
 button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
 .group{display:flex;gap:4px;align-items:center}
+@supports not (aspect-ratio:1){.panel>*,.group>*{margin:4px}}
 .lbl{font-size:13px;color:#8a847b;margin:0 4px 0 6px}
 .note{width:100%;text-align:center;font-size:13px;color:#8a847b;min-height:1.2em}
-.loading{position:fixed;inset:0;display:grid;place-items:center;font:italic 20px "EB Garamond",serif;color:#6d685f}
+.loading{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:italic 20px "EB Garamond",serif;color:#6d685f}
 @media (orientation:landscape){.hint{display:none}}
 @media (orientation:portrait){.stage{padding-bottom:calc(max(env(safe-area-inset-bottom),5vh) + 40px)}}
 @media (prefers-reduced-motion:reduce){.quote p,.drift,.stage{transition:none}}
@@ -85,8 +86,8 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   const words = (h, m) => m === 0 ? (h === 0 ? "midnight" : h === 12 ? "noon" : NUM[h % 12] + " o'clock")
     : m <= 30 ? `${mins(m)} past ${NUM[h % 12]}` : `${mins(60 - m)} to ${NUM[(h + 1) % 12]}`;
   const key = d => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-                  set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
   // Authors to show only when nobody else has a quote for that minute.
   const AVOID = ["Jeffrey Archer"];
@@ -157,7 +158,7 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
     clearTimeout(hideT);
     hideT = setTimeout(hideUI, 5000);
   }
-  document.addEventListener("pointerdown", e => {
+  document.addEventListener(window.PointerEvent ? "pointerdown" : "touchstart", e => {
     if (e.target.closest("#panel")) return poke();
     if (document.body.classList.contains("ui")) hideUI(); else poke();
   });
@@ -179,7 +180,7 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-    } catch { note("This browser won't go full screen here. Turning the phone sideways hides most of the bars."); }
+    } catch (e) { note("This browser won't go full screen here. Turning the phone sideways hides most of the bars."); }
   });
   document.addEventListener("fullscreenchange", () => { $("fs").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; setTimeout(fit, 300); });
 
@@ -190,14 +191,14 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
       $("wake").setAttribute("aria-pressed", "true");
       lock.addEventListener("release", () => { if (!wantWake) $("wake").setAttribute("aria-pressed", "false"); });
       note("Screen will stay on while this page is open.");
-    } catch {
+    } catch (e) {
       wantWake = false;
       $("wake").setAttribute("aria-pressed", "false");
       note("Can't keep the screen on from here. Set the phone's auto-lock to Never and keep it plugged in.");
     }
   }
   $("wake").addEventListener("click", () => {
-    if (wantWake) { wantWake = false; lock?.release(); lock = null; $("wake").setAttribute("aria-pressed", "false"); note(""); }
+    if (wantWake) { wantWake = false; if (lock) lock.release(); lock = null; $("wake").setAttribute("aria-pressed", "false"); note(""); }
     else { wantWake = true; getLock(); }
   });
   $("again").addEventListener("click", () => show(shown || new Date()));
@@ -207,8 +208,9 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
     render(new Date()); schedule();
     if (wantWake) getLock();
   });
-  const ro = new ResizeObserver(() => { if (shown) fit(); });
-  ro.observe($("quote"));
+  // Older iPads have no ResizeObserver; window resize covers rotation there.
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (shown) fit(); }); ro.observe($("quote")); }
+  else { const refit = () => setTimeout(() => { if (shown) fit(); }, 300); window.addEventListener("resize", refit); window.addEventListener("orientationchange", refit); }
 
   fetch("quotes.json").then(r => r.json()).then(rows => {
     for (const r of rows) { if (!byMin.has(r[0])) byMin.set(r[0], []); byMin.get(r[0]).push(r); }
