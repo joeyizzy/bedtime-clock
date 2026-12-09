@@ -78,6 +78,23 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
 <script>
 {
   const $ = id => document.getElementById(id);
+  // Show any problem on screen instead of hanging silently (helps on old iPads).
+  const say = t => { const l = $("loading"); if (l) l.textContent = t; };
+  window.addEventListener("error", e => say("Something went wrong: " + (e.message || e)));
+  // Start loading the quotes first, with an older method that iOS 12 handles well.
+  const quotesReady = new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("GET", "quotes.json?v=3");
+    x.timeout = 60000;
+    x.onprogress = e => say("Opening the books\u2026 " + (e.lengthComputable ? Math.round(e.loaded / e.total * 100) + "%" : Math.round(e.loaded / 1024) + " KB"));
+    x.onload = () => {
+      if (x.status !== 200 && x.status !== 0) return reject("error " + x.status);
+      try { resolve(JSON.parse(x.responseText)); } catch (e) { reject("the file was damaged"); }
+    };
+    x.onerror = () => reject("no connection");
+    x.ontimeout = () => reject("it took too long");
+    x.send();
+  });
   const root = document.documentElement;
   const byMin = new Map(), last = new Map();
   let shown = null;
@@ -212,12 +229,14 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (shown) fit(); }); ro.observe($("quote")); }
   else { const refit = () => setTimeout(() => { if (shown) fit(); }, 300); window.addEventListener("resize", refit); window.addEventListener("orientationchange", refit); }
 
-  fetch("quotes.json").then(r => r.json()).then(rows => {
+  quotesReady.then(rows => {
     for (const r of rows) { if (!byMin.has(r[0])) byMin.set(r[0], []); byMin.get(r[0]).push(r); }
     $("loading").remove();
     $("stage").hidden = false;
-    document.fonts.ready.then(() => { render(new Date()); schedule(); });
-  }).catch(() => { $("loading").textContent = "The quotes didn't load. Try reloading."; });
+    const start = () => { render(new Date()); schedule(); };
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(start); setTimeout(() => { if (!shown) start(); }, 3000); }
+    else start();
+  }).catch(err => { say("The quotes didn't load (" + err + "). Tap to try again."); document.addEventListener("click", () => location.reload(), { once: true }); });
 }
 </script>
 </body>
