@@ -2,9 +2,11 @@
 
 Every minute, the clock shows a line from a book that mentions the current
 time, with the time words in bold and the title and author underneath.
-About 3,400 quotes cover 1,409 of the 1,440 minutes in a day with the
-kid-safe filter on (1,432 with it off). For the remaining minutes it writes
-the time out in words ("It was twenty-eight minutes past one.").
+About 3,400 kid-safe quotes cover 1,409 of the 1,440 minutes in a day. With
+`fill_gaps = true` (the default) the empty minutes use a not-kid-safe quote for
+that minute, or borrow a kid-safe one from the other half of the day, which
+brings coverage to 1,435. The last five are written out in words ("It was
+twenty-eight minutes past one.").
 
 Extras:
 

@@ -9,7 +9,7 @@ phone on its side; tap for brightness and other settings.
 
 Quotes come from the [literature-clock](https://github.com/JohannesNE/literature-clock)
 project by Johannes Enevoldsen, built on quotes collected by Guardian readers,
-licensed CC BY-NC-SA 2.5 (kid-safe subset).
+licensed CC BY-NC-SA 2.5 (kid-safe set; the few minutes with no kid-safe quote use a not-kid-safe one, or borrow one from the other half of the day).
 
 ## Other versions
 

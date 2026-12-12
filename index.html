@@ -85,7 +85,7 @@ button:focus-visible{outline:2px solid #d6cfc4;outline-offset:2px}
   // Start loading the quotes first, with an older method that iOS 12 handles well.
   const quotesReady = new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open("GET", "quotes.json?v=3");
+    x.open("GET", "quotes.json?v=4");
     x.timeout = 60000;
     x.onprogress = e => say("Opening the books\u2026 " + (e.lengthComputable ? Math.round(e.loaded / e.total * 100) + "%" : Math.round(e.loaded / 1024) + " KB"));
     x.onload = () => {

@@ -55,7 +55,8 @@ class Clock:
         if not csv_path.is_absolute():
             csv_path = ROOT / csv_path
         self.book = QuoteBook(csv_path, kid_safe=cfg.get("kid_safe", True),
-                              avoid_authors=cfg.get("avoid_authors", []))
+                              avoid_authors=cfg.get("avoid_authors", []),
+                              fill_gaps=cfg.get("fill_gaps", True))
         log.info("Loaded quotes for %d of 1440 minutes", self.book.coverage())
         self.display = make_display(cfg.get("display", {}))
         w, h = self.display.size

@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .fill import fill, load_csv
+
 
 @dataclass
 class Quote:
@@ -21,7 +23,7 @@ _BR = re.compile(r"<br\s*/?>", re.IGNORECASE)
 
 
 class QuoteBook:
-    def __init__(self, csv_path, kid_safe=True, avoid_authors=()):
+    def __init__(self, csv_path, kid_safe=True, avoid_authors=(), fill_gaps=True):
         self.avoid = {a.lower() for a in avoid_authors}
         self.by_minute = {}
         path = Path(csv_path)
@@ -30,22 +32,18 @@ class QuoteBook:
                 f"Quote file not found at {path}. Run install.sh, or download "
                 "litclock_annotated.csv into the data/ folder."
             )
-        with path.open(encoding="utf-8") as fh:
-            for row in csv.reader(fh, delimiter="|", quoting=csv.QUOTE_NONE):
-                if len(row) < 5:
-                    continue
-                sfw = (row[5].strip().lower() != "nsfw") if len(row) > 5 else True
-                if kid_safe and not sfw:
-                    continue
-                q = Quote(
-                    time=row[0].strip(),
-                    phrase=row[1].strip(),
-                    text=_BR.sub("\n", row[2]).strip(),
-                    title=row[3].strip(),
-                    author=row[4].strip(),
-                    sfw=sfw,
-                )
-                self.by_minute.setdefault(q.time, []).append(q)
+        rows = load_csv(path)
+        if kid_safe and fill_gaps:
+            # Kid-safe quotes, plus fillers for minutes that have none: a
+            # not-kid-safe quote for that minute first, else a kid-safe one
+            # borrowed from the other half of the day (see fill.py).
+            rows, _ = fill(rows)
+        elif kid_safe:
+            rows = [r for r in rows if r["sfw"]]
+        for r in rows:
+            q = Quote(time=r["time"], phrase=r["phrase"], text=r["text"],
+                      title=r["title"], author=r["author"], sfw=r["sfw"])
+            self.by_minute.setdefault(q.time, []).append(q)
         self._last = {}
 
     def coverage(self):

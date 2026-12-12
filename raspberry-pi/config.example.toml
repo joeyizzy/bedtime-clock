@@ -2,6 +2,9 @@
 
 # Skip the ~160 quotes the dataset flags as not suitable for children.
 kid_safe = true
+# Minutes with no kid-safe quote: use a not-kid-safe quote for that minute,
+# else borrow one from the other half of the day. false = time in words.
+fill_gaps = true
 
 # Authors shown only when no one else has a quote for that minute.
 avoid_authors = ["Jeffrey Archer"]
